@@ -56,6 +56,7 @@ LOCAL_CHAR[46] = LOCAL_CHAR[95] = LOCAL_CHAR[37] = LOCAL_CHAR[43] = LOCAL_CHAR[4
 DOMAIN_CHAR[46] = DOMAIN_CHAR[45] = 1; // . -
 
 function redactKeys(s) {
+  const n = s.length;
   let out = '';
   let last = 0; // end of the last match; s.slice(last, ...) is still owed
   let found = false;
@@ -67,7 +68,7 @@ function redactKeys(s) {
     else if (prev === 102 && i > 1 && s.charCodeAt(i - 2) === 109) start = i - 2; // "mfk_"
     if (start >= last) {
       let e = i + 2;
-      while (e < s.length && KEY_CHAR[s.charCodeAt(e)]) e++;
+      while (e < n && KEY_CHAR[s.charCodeAt(e)]) e++;
       if (e - (i + 2) >= 12) {
         out += s.slice(last, start) + '[KEY]';
         last = e;
@@ -82,6 +83,7 @@ function redactKeys(s) {
 }
 
 function redactEmails(s) {
+  const n = s.length;
   let out = '';
   let last = 0;
   let found = false;
@@ -95,7 +97,7 @@ function redactEmails(s) {
     if (ls < at) {
       // Domain run, then its rightmost usable dot.
       let de = at + 1;
-      while (de < s.length && DOMAIN_CHAR[s.charCodeAt(de)]) de++;
+      while (de < n && DOMAIN_CHAR[s.charCodeAt(de)]) de++;
       for (let p = de - 1; p >= at + 2; p--) {
         if (
           s.charCodeAt(p) === 46 && // '.'
@@ -121,7 +123,8 @@ function redactEmails(s) {
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR || '/input';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-const name = readdirSync(inputDir).find((n) => n.endsWith('.in')) || readdirSync(inputDir)[0];
+const entries = readdirSync(inputDir);
+const name = entries.find((n) => n.endsWith('.in')) || entries[0];
 const text = readFileSync(inputDir + '/' + name, 'latin1');
 const redacted = redactEmails(redactKeys(text)).replace(
   /\b(?:\d{4}[- ]?){3}\d{4}\b/g,
